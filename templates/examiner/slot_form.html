@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% from "macros.html" import csrf %}
+{% block title %}Update slot{% endblock %}
+{% block content %}
+<div class="card" style="max-width:520px"><div class="card-body"><h5>Update slot #{{ s.id }} - {{ s.exam.name }}</h5>
+<form method="post">{{ csrf() }}
+ <div class="mb-2"><label class="form-label">Date</label><input type="date" name="date" min="{{ today }}" class="form-control" required value="{{ form.get('date', s.date) }}"></div>
+ <div class="row g-2 mb-2"><div class="col"><label class="form-label">Start time</label><input type="time" name="start_time" class="form-control" required value="{{ form.get('start_time', s.start_time.strftime('%H:%M')) }}"></div>
+ <div class="col"><label class="form-label">End time</label><input type="time" name="end_time" class="form-control" required value="{{ form.get('end_time', s.end_time.strftime('%H:%M')) }}"></div></div>
+ <div class="mb-2"><label class="form-label">Max capacity</label><input type="number" min="1" name="capacity" class="form-control" required value="{{ form.get('capacity', s.capacity) }}"></div>
+ <div class="mb-2"><label class="form-label">Location</label><input name="location" class="form-control" value="{{ form.get('location', s.location or '') }}"></div>
+ <button class="btn btn-primary">Update</button> <a class="btn btn-secondary" href="{{ url_for('examiner.exam_detail', eid=s.exam_id) }}">Cancel</a></form></div></div>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<h4>Notifications <small class="text-muted fs-6">(in-app copies of e-mail notifications)</small></h4>
+{% for n in items %}
+<div class="card mb-2"><div class="card-body py-2"><strong>{{ n.subject }}</strong>
+  <span class="text-muted small float-end">{{ n.created_at|dt('%d %b %Y %H:%M') }}</span><div>{{ n.message }}</div></div></div>
+{% else %}<p class="text-muted">No notifications.</p>{% endfor %}
+{% endblock %}

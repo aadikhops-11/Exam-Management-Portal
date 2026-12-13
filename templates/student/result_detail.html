@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Result{% endblock %}
+{% block content %}
+<a href="{{ url_for('student.results') }}">&larr; Results</a>
+<div class="card mt-2" style="max-width:800px"><div class="card-body"><h5>{{ b.exam.name }} <small class="text-muted">({{ b.exam.course.code }})</small></h5>
+<p>Examiner: {{ b.evaluation.evaluator.full_name }} &middot; {{ b.slot.date|dt }}</p>
+<h3 class="text-primary">{{ b.evaluation.total_score|num }} <small class="text-muted fs-6">/ {{ b.exam.max_marks|num }}</small></h3>
+<table class="table table-sm"><thead><tr><th>Criterion</th><th>Weightage</th><th>Max</th><th>Awarded</th></tr></thead>
+{% for sc in b.evaluation.scores %}<tr><td>{{ sc.rubric.criterion_name }}</td><td>{{ sc.rubric.weightage|num }}%</td><td>{{ sc.rubric.max_marks|num }}</td><td>{{ sc.awarded_marks|num }}</td></tr>{% endfor %}</table>
+<h6>Examiner remarks</h6><p>{{ b.evaluation.remarks or 'No remarks.' }}</p>
+<a class="btn btn-success" href="{{ url_for('student.scorecard', bid=b.id) }}">Download scorecard (PDF)</a></div></div>
+{% endblock %}

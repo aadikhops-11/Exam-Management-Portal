@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% from "macros.html" import badge %}
+{% block title %}Examination History{% endblock %}
+{% block content %}
+<h4>Historical examination data</h4><p class="text-muted">All examinations ever created, with their complete slot / booking / evaluation counts (cancelled bookings are retained).</p>
+<div class="card"><div class="table-responsive"><table class="table table-hover mb-0 align-middle">
+<thead><tr><th>Exam</th><th>Course</th><th>Status</th><th>Slots</th><th>Bookings</th><th>Cancelled</th><th>Evaluated</th><th>Avg score</th><th>Results</th><th></th></tr></thead>
+{% for r in rows %}<tr><td>{{ r.exam.name }}</td><td>{{ r.exam.course.code }}</td><td>{{ badge(r.exam.status) }}</td><td>{{ r.slots }}</td><td>{{ r.total }}</td><td>{{ r.cancelled }}</td><td>{{ r.evaluated }}</td>
+<td>{{ r.avg|num if r.avg is not none else '-' }} / {{ r.exam.max_marks|num }}</td><td>{{ 'Published' if r.exam.results_published else '-' }}</td>
+<td><a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.exam_detail', eid=r.exam.id) }}">Details</a></td></tr>
+{% else %}<tr><td colspan="10" class="text-muted text-center">No data.</td></tr>{% endfor %}</table></div></div>
+{% endblock %}

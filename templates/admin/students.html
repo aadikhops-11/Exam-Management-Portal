@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Students{% endblock %}
+{% block content %}
+<h4>Registered Students</h4>
+<form class="row g-2 mb-3" method="get"><div class="col-md-4"><input class="form-control" name="q" value="{{ q }}" placeholder="Search by student name / ID / email"></div><div class="col"><button class="btn btn-outline-primary">Search</button></div></form>
+<div class="card"><div class="table-responsive"><table class="table table-hover mb-0 align-middle">
+<thead><tr><th>Id</th><th>Name</th><th>Email</th><th>Phone</th><th>Department</th><th>Bookings</th><th></th></tr></thead>
+{% for u in students %}<tr><td>{{ u.id }}</td><td>{{ u.full_name }}</td><td>{{ u.email }}</td><td>{{ u.phone or '-' }}</td><td>{{ u.department }}</td><td>{{ u.bookings|length }}</td>
+<td><a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.student_detail', sid=u.id) }}">View</a></td></tr>
+{% else %}<tr><td colspan="7" class="text-muted text-center">No students found.</td></tr>{% endfor %}</table></div></div>
+{% endblock %}

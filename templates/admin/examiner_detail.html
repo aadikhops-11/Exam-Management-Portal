@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% from "macros.html" import badge, csrf %}
+{% block title %}Examiner{% endblock %}
+{% block content %}
+<a href="{{ url_for('admin.examiners') }}">&larr; Examiners</a>
+<div class="card mt-2 mb-3"><div class="card-body"><h4>{{ u.full_name }} {{ badge(p.status) }}</h4>
+ <div>Examiner ID: {{ p.id }} &middot; {{ u.email }} &middot; {{ u.phone or '-' }}</div><div>Department: {{ u.department }} &middot; Designation: {{ p.designation or '-' }}</div>
+ <form method="post" action="{{ url_for('admin.examiner_action', xid=p.id) }}" class="mt-2">{{ csrf() }}<input type="hidden" name="next" value="{{ url_for('admin.examiner_detail', xid=p.id) }}">
+  {% if p.status == 'Pending' %}<button name="action" value="approve" class="btn btn-success btn-sm">Approve</button>
+  {% elif p.status == 'Approved' %}<button name="action" value="deactivate" class="btn btn-outline-danger btn-sm">Deactivate</button>
+  {% else %}<button name="action" value="reactivate" class="btn btn-outline-success btn-sm">Reactivate</button>{% endif %}</form></div></div>
+<h6>Assigned examinations</h6><p>{% for e in u.assigned_exams %}<a class="badge text-bg-light border" href="{{ url_for('admin.exam_detail', eid=e.id) }}">{{ e.name }}</a> {% else %}<span class="text-muted">None</span>{% endfor %}</p>
+<h6>Slots</h6><div class="card"><table class="table table-sm mb-0"><thead><tr><th>Slot</th><th>Exam</th><th>Date</th><th>Time</th><th>Seats</th><th>Status</th></tr></thead>
+{% for s in slots %}<tr><td><a href="{{ url_for('admin.slot_detail', sid=s.id) }}">#{{ s.id }}</a></td><td>{{ s.exam.name }}</td><td>{{ s.date|dt }}</td><td>{{ s.time_range() }}</td><td>{{ s.capacity - s.available_seats }}/{{ s.capacity }}</td><td>{{ badge(s.status) }}</td></tr>
+{% else %}<tr><td colspan="6" class="text-muted">No slots.</td></tr>{% endfor %}</table></div>
+{% endblock %}

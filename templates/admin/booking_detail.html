@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% from "macros.html" import badge, csrf %}
+{% block title %}Booking #{{ b.id }}{% endblock %}
+{% block content %}
+<a href="{{ url_for('admin.bookings') }}">&larr; Bookings</a>
+<div class="card mt-2"><div class="card-body"><h5>Booking #{{ b.id }} {{ badge(b.status) }}</h5>
+ <div>Student: <a href="{{ url_for('admin.student_detail', sid=b.student_id) }}">{{ b.student.full_name }}</a> (ID {{ b.student_id }})</div>
+ <div>Exam: <a href="{{ url_for('admin.exam_detail', eid=b.exam_id) }}">{{ b.exam.name }}</a></div>
+ <div>Slot: <a href="{{ url_for('admin.slot_detail', sid=b.slot_id) }}">#{{ b.slot_id }}</a> - {{ b.slot.date|dt }}, {{ b.slot.time_range() }} - examiner {{ b.slot.examiner.full_name }}</div>
+ <div>Booked on: {{ b.booking_date|dt('%d %b %Y %H:%M') }}{% if b.cancelled_at %} &middot; Cancelled {{ b.cancelled_at|dt('%d %b %Y %H:%M') }}{% endif %}</div>
+ {% if b.note %}<div class="text-muted small">{{ b.note }}</div>{% endif %}
+ {% if b.status == 'Booked' %}<div class="mt-2 d-flex gap-2"><a class="btn btn-warning btn-sm" href="{{ url_for('admin.booking_reschedule', bid=b.id) }}">Reschedule</a>
+  <form method="post" action="{{ url_for('admin.booking_cancel', bid=b.id) }}" onsubmit="return confirm('Cancel this booking?')">{{ csrf() }}<button class="btn btn-outline-danger btn-sm">Cancel booking</button></form></div>{% endif %}
+</div></div>
+{% if b.evaluation %}<div class="card mt-3"><div class="card-body"><h6>Evaluation by {{ b.evaluation.evaluator.full_name }} - {{ b.evaluation.total_score|num }}/{{ b.exam.max_marks|num }}</h6>
+<table class="table table-sm"><thead><tr><th>Criterion</th><th>Weightage</th><th>Max</th><th>Awarded</th></tr></thead>
+{% for sc in b.evaluation.scores %}<tr><td>{{ sc.rubric.criterion_name }}</td><td>{{ sc.rubric.weightage|num }}%</td><td>{{ sc.rubric.max_marks|num }}</td><td>{{ sc.awarded_marks|num }}</td></tr>{% endfor %}</table>
+<div><strong>Remarks:</strong> {{ b.evaluation.remarks or '-' }}</div></div></div>{% endif %}
+{% endblock %}

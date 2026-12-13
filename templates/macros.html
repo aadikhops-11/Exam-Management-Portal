@@ -1,0 +1,21 @@
+{% macro csrf() %}<input type="hidden" name="_csrf" value="{{ csrf_token() }}">{% endmacro %}
+
+{% macro badge(status) %}
+{% set colors = {'Draft':'secondary','Slot Creation':'info','Booking Open':'success','Closed':'warning','Completed':'dark',
+ 'Available':'success','Full':'warning','Cancelled':'danger','Booked':'primary','Pending':'warning','Approved':'success',
+ 'Deactivated':'danger','Active':'success','Inactive':'secondary'} %}
+<span class="badge text-bg-{{ colors.get(status,'secondary') }} badge-status">{{ status }}</span>
+{% endmacro %}
+
+{% macro bar(pct, cls='') %}
+<div class="bar-wrap"><div class="bar-fill {{ cls }}" style="width: {{ pct }}%"></div></div>
+{% endmacro %}
+
+{% macro window_state(exam, kind) %}
+{# kind = 'slot' or 'booking' #}
+{% if kind == 'slot' %}{% set sw, active = exam.slot_creation_open, exam.slot_window_active() %}
+{% else %}{% set sw, active = exam.booking_open, exam.booking_window_active() %}{% endif %}
+{% if active %}<span class="badge text-bg-success">Open</span>
+{% elif sw %}<span class="badge text-bg-warning" title="Admin opened it but today is outside the configured dates">Open (outside dates)</span>
+{% else %}<span class="badge text-bg-secondary">Closed</span>{% endif %}
+{% endmacro %}

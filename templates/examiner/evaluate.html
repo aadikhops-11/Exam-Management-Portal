@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% from "macros.html" import csrf, badge %}
+{% block title %}Evaluate{% endblock %}
+{% block content %}
+<a href="{{ url_for('examiner.slot_detail', sid=b.slot_id) }}">&larr; Slot #{{ b.slot_id }}</a>
+<div class="card mt-2" style="max-width:860px"><div class="card-body">
+<h5>Rubric evaluation - {{ b.student.full_name }} <small class="text-muted">(Student ID {{ b.student_id }})</small></h5>
+<p class="text-muted">{{ b.exam.name }} &middot; {{ b.slot.date|dt }} {{ b.slot.time_range() }} &middot; Max marks {{ b.exam.max_marks|num }}
+{% if b.exam.results_published %}<span class="badge text-bg-warning">Results published - locked</span>{% endif %}</p>
+{% if not b.exam.rubrics %}<div class="alert alert-warning">No rubric criteria defined for this exam yet.</div>{% else %}
+<form method="post">{{ csrf() }}
+<table class="table align-middle"><thead><tr><th>Criterion</th><th>Weightage</th><th>Max</th><th style="width:160px">Awarded marks</th></tr></thead>
+{% for r in b.exam.rubrics %}<tr><td>{{ r.criterion_name }}<div class="small text-muted">{{ r.description }}</div></td><td>{{ r.weightage|num }}%</td><td>{{ r.max_marks|num }}</td>
+<td><input type="number" step="0.5" min="0" max="{{ r.max_marks }}" name="marks_{{ r.id }}" class="form-control" required value="{{ form.get('marks_' ~ r.id, existing.get(r.id, '')) }}"></td></tr>{% endfor %}</table>
+<div class="mb-3"><label class="form-label">Remarks / feedback</label><textarea name="remarks" rows="3" class="form-control">{{ form.get('remarks', b.evaluation.remarks if b.evaluation else '') }}</textarea></div>
+{% if b.evaluation %}<p class="small">Current total: <strong>{{ b.evaluation.total_score|num }}/{{ b.exam.max_marks|num }}</strong></p>{% endif %}
+<button class="btn btn-primary" {{ 'disabled' if b.exam.results_published }}>Submit</button> <a class="btn btn-secondary" href="{{ url_for('examiner.slot_detail', sid=b.slot_id) }}">Cancel</a>
+</form>{% endif %}</div></div>
+{% endblock %}

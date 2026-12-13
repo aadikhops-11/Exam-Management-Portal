@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% from "macros.html" import badge, csrf %}
+{% block title %}Courses{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3"><h4>Courses</h4><a class="btn btn-success" href="{{ url_for('admin.course_new') }}">+ New Course</a></div>
+<form class="row g-2 mb-3" method="get"><div class="col-md-4"><input class="form-control" name="q" value="{{ q }}" placeholder="Search by course name, code or ID"></div><div class="col"><button class="btn btn-outline-primary">Search</button></div></form>
+<div class="card"><div class="table-responsive"><table class="table table-hover mb-0 align-middle">
+<thead><tr><th>Id</th><th>Course code</th><th>Name</th><th>Description</th><th>Credits</th><th>Exams</th><th>Status</th><th>Action</th></tr></thead>
+{% for c in courses %}<tr><td>{{ c.id }}</td><td>{{ c.code }}</td><td>{{ c.name }}</td><td class="small">{{ (c.description or '')[:70] }}</td><td>{{ c.credits }}</td><td>{{ c.exams|length }}</td><td>{{ badge(c.status) }}</td>
+<td class="text-nowrap"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.course_edit', cid=c.id) }}">Edit</a>
+<form method="post" action="{{ url_for('admin.course_delete', cid=c.id) }}" class="d-inline" onsubmit="return confirm('Delete this course?')">{{ csrf() }}<button class="btn btn-sm btn-outline-danger">Delete</button></form></td></tr>
+{% else %}<tr><td colspan="8" class="text-muted text-center">No courses found.</td></tr>{% endfor %}
+</table></div></div>
+{% endblock %}

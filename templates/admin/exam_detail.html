@@ -1,0 +1,66 @@
+{% extends "base.html" %}{% from "macros.html" import badge, csrf, window_state %}
+{% block title %}{{ exam.name }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-3">
+  <div><h4 class="mb-0">{{ exam.name }} {{ badge(exam.status) }}</h4>
+  <div class="text-muted">{{ exam.course.code }} - {{ exam.course.name }} &middot; {{ exam.exam_type }} &middot; {{ exam.duration_minutes }} min &middot; {{ exam.max_marks|num }} marks{% if exam.venue %} &middot; {{ exam.venue }}{% endif %}</div></div>
+  <div><a class="btn btn-outline-secondary btn-sm" href="{{ url_for('admin.exam_edit', eid=exam.id) }}">Edit / configure timelines</a>
+  <form method="post" action="{{ url_for('admin.exam_delete', eid=exam.id) }}" class="d-inline" onsubmit="return confirm('Delete examination?')">{{ csrf() }}<button class="btn btn-outline-danger btn-sm">Delete</button></form></div>
+</div>
+
+<div class="row g-3">
+ <div class="col-lg-6"><div class="card h-100"><div class="card-body">
+  <h6>Timeline &amp; controls</h6>
+  <table class="table table-sm">
+   <tr><td>Slot creation period</td><td>{{ exam.slot_creation_start|dt }} to {{ exam.slot_creation_end|dt }}</td><td>{{ window_state(exam,'slot') }}</td></tr>
+   <tr><td>Student booking period</td><td>{{ exam.booking_start|dt }} to {{ exam.booking_end|dt }}</td><td>{{ window_state(exam,'booking') }}</td></tr>
+   <tr><td>Results</td><td colspan="2">{{ 'Published' if exam.results_published else 'Not published' }}</td></tr>
+  </table>
+  <form method="post" action="{{ url_for('admin.exam_control', eid=exam.id) }}" class="d-flex flex-wrap gap-2">{{ csrf() }}
+   {% if not exam.completed %}
+    {% if exam.slot_creation_open %}<button name="action" value="close_slots" class="btn btn-warning btn-sm">Close examiner slot creation</button>
+    {% else %}<button name="action" value="open_slots" class="btn btn-success btn-sm">Open examiner slot creation</button>{% endif %}
+    {% if exam.booking_open %}<button name="action" value="close_booking" class="btn btn-warning btn-sm">Close student booking</button>
+    {% else %}<button name="action" value="open_booking" class="btn btn-success btn-sm">Open student booking</button>{% endif %}
+    <button name="action" value="complete" class="btn btn-dark btn-sm" onclick="return confirm('Mark examination as completed?')">Mark completed</button>
+   {% else %}<button name="action" value="reopen" class="btn btn-outline-dark btn-sm">Re-open examination</button>{% endif %}
+   {% if exam.results_published %}<button name="action" value="unpublish" class="btn btn-outline-warning btn-sm">Unpublish results</button>
+   {% else %}<button name="action" value="publish" class="btn btn-primary btn-sm">Publish results</button>{% endif %}
+  </form>
+  <p class="small text-muted mt-2 mb-0">A window is effective only when the Admin switch is open <em>and</em> today lies within the configured dates.</p>
+ </div></div></div>
+
+ <div class="col-lg-6"><div class="card h-100"><div class="card-body">
+  <h6>Assigned examiners</h6>
+  <form method="post" action="{{ url_for('admin.exam_assign_examiners', eid=exam.id) }}">{{ csrf() }}
+   {% for u in all_examiners %}<div class="form-check"><input class="form-check-input" type="checkbox" name="examiner_ids" value="{{ u.id }}" id="x{{ u.id }}" {{ 'checked' if u.id in assigned_ids }}>
+    <label class="form-check-label" for="x{{ u.id }}">{{ u.full_name }} <span class="text-muted small">({{ u.department }})</span></label></div>
+   {% else %}<p class="text-muted small">No approved examiners yet.</p>{% endfor %}
+   {% if all_examiners %}<button class="btn btn-sm btn-primary mt-2">Save assignment</button>{% endif %}
+  </form></div></div></div>
+
+ <div class="col-12"><div class="card"><div class="card-body">
+  <div class="d-flex justify-content-between"><h6>Rubric ({{ exam.rubrics|length }} criteria - marks {{ exam.rubric_total|num }}, weightage {{ exam.weightage_total|num }}%)</h6>
+   <a class="btn btn-sm btn-outline-success" href="{{ url_for('admin.rubrics', eid=exam.id) }}">Manage rubrics</a></div>
+  {% if exam.rubrics and (exam.weightage_total != 100) %}<div class="alert alert-warning py-1 small mb-2">Weightages should add up to 100% (currently {{ exam.weightage_total|num }}%).</div>{% endif %}
+  {% if not exam.rubrics %}<p class="text-muted small mb-0">No criteria yet - examiners cannot evaluate until rubric criteria exist.</p>{% endif %}
+  <ul class="mb-0 small">{% for r in exam.rubrics %}<li>{{ r.criterion_name }} - {{ r.max_marks|num }} marks, {{ r.weightage|num }}%</li>{% endfor %}</ul>
+ </div></div></div>
+
+ <div class="col-12"><div class="card"><div class="card-body">
+  <h6>Slots ({{ exam.slots|length }})</h6>
+  <div class="table-responsive"><table class="table table-sm align-middle mb-0"><thead><tr><th>Slot</th><th>Date</th><th>Time</th><th>Examiner</th><th>Seats</th><th>Status</th><th></th></tr></thead>
+  {% for s in exam.slots %}<tr><td>#{{ s.id }}</td><td>{{ s.date|dt }}</td><td>{{ s.time_range() }}</td><td>{{ s.examiner.full_name }}</td><td>{{ s.capacity - s.available_seats }}/{{ s.capacity }}</td><td>{{ badge(s.status) }}</td>
+   <td><a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.slot_detail', sid=s.id) }}">View / change examiner</a></td></tr>
+  {% else %}<tr><td colspan="7" class="text-muted">No slots yet.</td></tr>{% endfor %}</table></div>
+ </div></div></div>
+
+ <div class="col-12"><div class="card"><div class="card-body">
+  <h6>Bookings ({{ exam.bookings|length }})</h6>
+  <div class="table-responsive"><table class="table table-sm align-middle mb-0"><thead><tr><th>Booking</th><th>Student</th><th>Slot</th><th>Status</th><th>Score</th><th></th></tr></thead>
+  {% for b in exam.bookings %}<tr><td>#{{ b.id }}</td><td>{{ b.student.full_name }}</td><td>#{{ b.slot_id }} {{ b.slot.date|dt }} {{ b.slot.time_range() }}</td><td>{{ badge(b.status) }}</td>
+   <td>{{ b.evaluation.total_score|num if b.evaluation else '-' }}</td><td><a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.booking_detail', bid=b.id) }}">View</a></td></tr>
+  {% else %}<tr><td colspan="6" class="text-muted">No bookings yet.</td></tr>{% endfor %}</table></div>
+ </div></div></div>
+</div>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Examination Schedule{% endblock %}
+{% block content %}
+<h4>My Examination Schedule</h4>
+{% for b in items %}<div class="card mb-2"><div class="card-body py-2 d-flex justify-content-between">
+ <div><strong>{{ b.slot.date|dt('%a, %d %b %Y') }}</strong> &middot; {{ b.slot.time_range() }}<div>{{ b.exam.name }} ({{ b.exam.exam_type }}, {{ b.exam.duration_minutes }} min){% if b.exam.venue %} &middot; {{ b.exam.venue }}{% endif %}</div>
+ <div class="small text-muted">Examiner: {{ b.slot.examiner.full_name }}</div></div>
+ <div class="align-self-center">{% if b.slot.date == today %}<span class="badge text-bg-danger">Today</span>{% elif b.slot.date < today %}<span class="badge text-bg-secondary">Past</span>{% else %}<span class="badge text-bg-primary">In {{ (b.slot.date - today).days }} day(s)</span>{% endif %}</div></div></div>
+{% else %}<p class="text-muted">No scheduled examinations.</p>{% endfor %}
+{% endblock %}

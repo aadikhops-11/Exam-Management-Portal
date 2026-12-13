@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% from "macros.html" import badge, csrf, window_state %}
+{% block title %}{{ exam.name }}{% endblock %}
+{% block content %}
+<a href="{{ url_for('examiner.exams') }}">&larr; Assigned exams</a>
+<h4 class="mt-2">{{ exam.name }} {{ badge(exam.status) }}</h4>
+<p class="text-muted">{{ exam.course.code }} &middot; {{ exam.exam_type }} &middot; {{ exam.duration_minutes }} min &middot; {{ exam.max_marks|num }} marks &middot; Slot creation: {{ exam.slot_creation_start|dt }} - {{ exam.slot_creation_end|dt }} {{ window_state(exam,'slot') }}</p>
+<div class="row g-3">
+<div class="col-lg-4"><div class="card"><div class="card-body"><h6>Create slot</h6>
+{% if exam.slot_window_active() %}
+<form method="post" action="{{ url_for('examiner.slot_new', eid=exam.id) }}">{{ csrf() }}
+ <div class="mb-2"><label class="form-label">Date</label><input type="date" name="date" min="{{ today }}" class="form-control" required value="{{ form.get('date','') }}"></div>
+ <div class="row g-2 mb-2"><div class="col"><label class="form-label">Start time</label><input type="time" name="start_time" class="form-control" required value="{{ form.get('start_time','') }}"></div>
+ <div class="col"><label class="form-label">End time</label><input type="time" name="end_time" class="form-control" required value="{{ form.get('end_time','') }}"></div></div>
+ <div class="mb-2"><label class="form-label">Max capacity</label><input type="number" min="1" name="capacity" class="form-control" required value="{{ form.get('capacity','') }}"></div>
+ <div class="mb-2"><label class="form-label">Location (optional)</label><input name="location" class="form-control" value="{{ form.get('location','') }}"></div>
+ <button class="btn btn-primary">Create slot</button></form>
+{% else %}<div class="alert alert-secondary mb-0 small">Slot creation is currently closed for this examination. Slots can be created only while the Admin has opened the slot-creation period.</div>{% endif %}
+</div></div>
+<div class="card mt-3"><div class="card-body"><h6>Rubric criteria</h6><ul class="small mb-0">{% for r in exam.rubrics %}<li>{{ r.criterion_name }} - {{ r.max_marks|num }} marks ({{ r.weightage|num }}%)</li>{% else %}<li class="text-muted">None defined yet.</li>{% endfor %}</ul></div></div></div>
+<div class="col-lg-8"><div class="card"><div class="card-body"><h6>My slots for this exam</h6>
+<table class="table table-sm align-middle mb-0"><thead><tr><th>Slot</th><th>Date</th><th>Time</th><th>Booked</th><th>Status</th><th></th></tr></thead>
+{% for s in slots if s.status != 'Cancelled' %}<tr><td>#{{ s.id }}</td><td>{{ s.date|dt }}</td><td>{{ s.time_range() }}</td><td>{{ s.active_bookings|length }}/{{ s.capacity }}</td><td>{{ badge(s.status) }}</td>
+<td class="text-nowrap"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('examiner.slot_detail', sid=s.id) }}">Students</a>
+{% if not exam.booking_open and not exam.completed and not s.active_bookings %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('examiner.slot_edit', sid=s.id) }}">Update</a>
+<form class="d-inline" method="post" action="{{ url_for('examiner.slot_delete', sid=s.id) }}" onsubmit="return confirm('Remove slot?')">{{ csrf() }}<button class="btn btn-sm btn-outline-danger">Remove</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="6" class="text-muted">You have not created slots yet.</td></tr>{% endfor %}</table></div></div></div>
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% from "macros.html" import badge %}
+{% block title %}All Bookings{% endblock %}
+{% block content %}
+<h4>All Bookings</h4>
+<form class="row g-2 mb-3" method="get">
+ <div class="col-md-3"><input class="form-control" name="q" value="{{ q }}" placeholder="Search student / exam / booking ID"></div>
+ <div class="col-md-3"><select name="exam" class="form-select"><option value="">All exams</option>{% for e in exams %}<option value="{{ e.id }}" {{ 'selected' if eid|string==e.id|string }}>{{ e.name }}</option>{% endfor %}</select></div>
+ <div class="col-md-2"><select name="status" class="form-select"><option value="">All statuses</option>{% for s in statuses %}<option {{ 'selected' if status==s }}>{{ s }}</option>{% endfor %}</select></div>
+ <div class="col"><button class="btn btn-outline-primary">Filter</button></div></form>
+<div class="card"><div class="table-responsive"><table class="table table-hover mb-0 align-middle">
+<thead><tr><th>Booking</th><th>Student</th><th>Exam</th><th>Slot</th><th>Examiner</th><th>Booked on</th><th>Status</th><th>Score</th><th></th></tr></thead>
+{% for b in bookings %}<tr><td>#{{ b.id }}</td><td>{{ b.student.full_name }} <span class="text-muted small">(ID {{ b.student_id }})</span></td><td>{{ b.exam.name }}</td><td>#{{ b.slot_id }} {{ b.slot.date|dt }} {{ b.slot.time_range() }}</td><td>{{ b.slot.examiner.full_name }}</td><td>{{ b.booking_date|dt }}</td><td>{{ badge(b.status) }}</td>
+<td>{{ b.evaluation.total_score|num if b.evaluation else '-' }}</td><td class="text-nowrap"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.booking_detail', bid=b.id) }}">View</a>
+{% if b.status == 'Booked' %}<a class="btn btn-sm btn-outline-warning" href="{{ url_for('admin.booking_reschedule', bid=b.id) }}">Reschedule</a>{% endif %}</td></tr>
+{% else %}<tr><td colspan="9" class="text-muted text-center">No bookings found.</td></tr>{% endfor %}</table></div></div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% from "macros.html" import csrf %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<div class="card auth-card" style="max-width:560px"><div class="card-body p-4">
+  <h4 class="text-primary">Register</h4>
+  <form method="post">{{ csrf() }}
+    <div class="row g-3">
+      <div class="col-md-6"><label class="form-label">User name (email)</label>
+        <input type="email" name="email" class="form-control" required value="{{ form.get('email','') }}"></div>
+      <div class="col-md-6"><label class="form-label">Full name</label>
+        <input name="full_name" class="form-control" required value="{{ form.get('full_name','') }}"></div>
+      <div class="col-md-6"><label class="form-label">Password</label>
+        <input type="password" name="password" minlength="6" class="form-control" required></div>
+      <div class="col-md-6"><label class="form-label">Confirm password</label>
+        <input type="password" name="confirm_password" minlength="6" class="form-control" required></div>
+      <div class="col-12"><label class="form-label d-block">User type</label>
+        <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="user_type" id="ut1" value="student" {% if form.get('user_type','student')=='student' %}checked{% endif %}><label class="form-check-label" for="ut1">Student</label></div>
+        <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="user_type" id="ut2" value="examiner" {% if form.get('user_type')=='examiner' %}checked{% endif %}><label class="form-check-label" for="ut2">Examiner (needs Admin approval)</label></div></div>
+      <div class="col-md-6"><label class="form-label">Phone no.</label>
+        <input name="phone" class="form-control" pattern="[0-9+\-\s]{7,15}" value="{{ form.get('phone','') }}"></div>
+      <div class="col-md-6"><label class="form-label">Department</label>
+        <input name="department" class="form-control" required value="{{ form.get('department','') }}"></div>
+      <div class="col-12"><label class="form-label">Designation <span class="text-muted">(examiners, optional)</span></label>
+        <input name="designation" class="form-control" value="{{ form.get('designation','') }}"></div>
+    </div>
+    <button class="btn btn-primary w-100 mt-3">Sign up</button>
+  </form>
+  <p class="mt-3 mb-0 small">Existing user? <a href="{{ url_for('auth.login') }}">Login</a></p>
+</div></div>
+{% endblock %}

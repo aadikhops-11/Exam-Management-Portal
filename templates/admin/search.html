@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% from "macros.html" import badge %}
+{% block title %}Search{% endblock %}
+{% block content %}
+<h4>Search results for "{{ q }}"</h4>
+{% if not q %}<p class="text-muted">Type a name or ID in the search box above.</p>{% endif %}
+<h6 class="mt-3">Students ({{ res.students|length }})</h6>
+<ul>{% for u in res.students %}<li><a href="{{ url_for('admin.student_detail', sid=u.id) }}">{{ u.full_name }}</a> - ID {{ u.id }}, {{ u.email }}</li>{% else %}<li class="text-muted">None</li>{% endfor %}</ul>
+<h6>Examiners ({{ res.examiners|length }})</h6>
+<ul>{% for u in res.examiners %}<li><a href="{{ url_for('admin.examiner_detail', xid=u.examiner_profile.id) }}">{{ u.full_name }}</a> - ID {{ u.examiner_profile.id }}, {{ u.department }} {{ badge(u.examiner_profile.status) }}</li>{% else %}<li class="text-muted">None</li>{% endfor %}</ul>
+<h6>Examinations ({{ res.exams|length }})</h6>
+<ul>{% for e in res.exams %}<li><a href="{{ url_for('admin.exam_detail', eid=e.id) }}">{{ e.name }}</a> - ID {{ e.id }}, {{ e.course.code }} {{ badge(e.status) }}</li>{% else %}<li class="text-muted">None</li>{% endfor %}</ul>
+<h6>Bookings ({{ res.bookings|length }})</h6>
+<ul>{% for b in res.bookings %}<li><a href="{{ url_for('admin.booking_detail', bid=b.id) }}">Booking #{{ b.id }}</a> - {{ b.student.full_name }} / {{ b.exam.name }} {{ badge(b.status) }}</li>{% else %}<li class="text-muted">None</li>{% endfor %}</ul>
+{% endblock %}

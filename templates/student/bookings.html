@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% from "macros.html" import badge, csrf %}
+{% block title %}My Bookings{% endblock %}
+{% block content %}
+<h4>My Bookings <small class="text-muted fs-6">(booking status)</small></h4>
+<div class="card"><table class="table align-middle mb-0"><thead><tr><th>Booking</th><th>Exam</th><th>Date</th><th>Time</th><th>Examiner</th><th>Status</th><th>Cancel until</th><th></th></tr></thead>
+{% for b in bookings %}<tr><td>#{{ b.id }}</td><td>{{ b.exam.name }}</td><td>{{ b.slot.date|dt }}</td><td>{{ b.slot.time_range() }}</td><td>{{ b.slot.examiner.full_name }}</td><td>{{ badge(b.status) }}</td><td>{{ b.exam.booking_end|dt }}</td>
+<td>{% if b.exam.cancellation_allowed() %}<form method="post" action="{{ url_for('student.cancel', bid=b.id) }}" onsubmit="return confirm('Cancel this booking?')">{{ csrf() }}<button class="btn btn-sm btn-outline-danger">Cancel</button></form>
+{% else %}<span class="text-muted small">Deadline passed</span>{% endif %}</td></tr>
+{% else %}<tr><td colspan="8" class="text-muted text-center">No active bookings. <a href="{{ url_for('student.exams') }}">Browse examinations</a></td></tr>{% endfor %}</table></div>
+{% endblock %}

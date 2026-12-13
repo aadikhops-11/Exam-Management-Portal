@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% from "macros.html" import badge %}
+{% block title %}Examination History{% endblock %}
+{% block content %}
+<h4>Booking &amp; examination history</h4>
+<div class="card"><table class="table align-middle mb-0"><thead><tr><th>Booking</th><th>Exam</th><th>Slot</th><th>Booked on</th><th>Status</th><th>Result</th></tr></thead>
+{% for b in bookings %}<tr><td>#{{ b.id }}</td><td>{{ b.exam.name }}</td><td>{{ b.slot.date|dt }} {{ b.slot.time_range() }}</td><td>{{ b.booking_date|dt('%d %b %Y %H:%M') }}{% if b.cancelled_at %}<div class="small text-muted">cancelled {{ b.cancelled_at|dt('%d %b %H:%M') }}</div>{% endif %}{% if b.note %}<div class="small text-muted">{{ b.note }}</div>{% endif %}</td><td>{{ badge(b.status) }}</td>
+<td>{% if b.evaluation and b.exam.results_published %}<a href="{{ url_for('student.result_detail', bid=b.id) }}">{{ b.evaluation.total_score|num }}/{{ b.exam.max_marks|num }}</a>{% elif b.evaluation %}<span class="text-muted small">Awaiting publication</span>{% else %}-{% endif %}</td></tr>
+{% else %}<tr><td colspan="6" class="text-muted text-center">No history yet.</td></tr>{% endfor %}</table></div>
+{% endblock %}

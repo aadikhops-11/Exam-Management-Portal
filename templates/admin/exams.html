@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% from "macros.html" import badge %}
+{% block title %}Examinations{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3"><h4>Examinations</h4><a class="btn btn-success" href="{{ url_for('admin.exam_new') }}">+ New Exam</a></div>
+<form class="row g-2 mb-3" method="get">
+ <div class="col-md-3"><input class="form-control" name="q" value="{{ q }}" placeholder="Search name / ID / course"></div>
+ <div class="col-md-2"><select name="course" class="form-select"><option value="">All courses</option>{% for c in courses %}<option value="{{ c.id }}" {{ 'selected' if cid|string==c.id|string }}>{{ c.code }}</option>{% endfor %}</select></div>
+ <div class="col-md-2"><select name="type" class="form-select"><option value="">All types</option>{% for t in types %}<option {{ 'selected' if etype==t }}>{{ t }}</option>{% endfor %}</select></div>
+ <div class="col-md-2"><select name="status" class="form-select"><option value="">All statuses</option>{% for t in statuses %}<option {{ 'selected' if status==t }}>{{ t }}</option>{% endfor %}</select></div>
+ <div class="col"><button class="btn btn-outline-primary">Filter</button></div></form>
+<div class="card"><div class="table-responsive"><table class="table table-hover mb-0 align-middle">
+<thead><tr><th>Id</th><th>Course</th><th>Name</th><th>Type</th><th>Duration</th><th>Max marks</th><th>Slot creation</th><th>Booking</th><th>Status</th><th>Action</th></tr></thead>
+{% for e in exams %}<tr><td>{{ e.id }}</td><td>{{ e.course.code }}</td><td>{{ e.name }}</td><td>{{ e.exam_type }}</td><td>{{ e.duration_minutes }} min</td><td>{{ e.max_marks|num }}</td>
+<td class="small">{{ e.slot_creation_start|dt }} - {{ e.slot_creation_end|dt }}</td><td class="small">{{ e.booking_start|dt }} - {{ e.booking_end|dt }}</td><td>{{ badge(e.status) }}</td>
+<td class="text-nowrap"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.exam_detail', eid=e.id) }}">Manage</a>
+<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin.exam_edit', eid=e.id) }}">Edit</a>
+<a class="btn btn-sm btn-outline-success" href="{{ url_for('admin.rubrics', eid=e.id) }}">Rubrics</a></td></tr>
+{% else %}<tr><td colspan="10" class="text-muted text-center">No examinations found.</td></tr>{% endfor %}
+</table></div></div>
+{% endblock %}

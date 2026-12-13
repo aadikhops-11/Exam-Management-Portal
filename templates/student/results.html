@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Results{% endblock %}
+{% block content %}
+<h4>Published Results &amp; Feedback</h4>
+<div class="card"><table class="table align-middle mb-0"><thead><tr><th>Exam</th><th>Date</th><th>Score</th><th>Remarks</th><th></th></tr></thead>
+{% for b in items %}<tr><td>{{ b.exam.name }}</td><td>{{ b.slot.date|dt }}</td><td><strong>{{ b.evaluation.total_score|num }}</strong> / {{ b.exam.max_marks|num }}</td><td class="small">{{ (b.evaluation.remarks or '')[:100] }}</td>
+<td class="text-nowrap"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('student.result_detail', bid=b.id) }}">Details</a>
+<a class="btn btn-sm btn-outline-success" href="{{ url_for('student.scorecard', bid=b.id) }}">Download scorecard</a></td></tr>
+{% else %}<tr><td colspan="5" class="text-muted text-center">No published results yet.</td></tr>{% endfor %}</table></div>
+{% endblock %}

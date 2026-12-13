@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% from "macros.html" import badge, window_state %}
+{% block title %}Examiner Dashboard{% endblock %}
+{% block content %}
+<h4 class="mb-3">Examiner Dashboard</h4>
+<div class="row g-3 mb-3">
+ {% for label, val in [('Assigned examinations', exams|length), ('Slots created', slots|length), ('Students booked', booked_students), ('Pending evaluations', pending|length)] %}
+ <div class="col-6 col-lg-3"><div class="card card-stat text-center"><div class="card-body"><div class="display-6 text-primary">{{ val }}</div><div class="text-muted">{{ label }}</div></div></div></div>{% endfor %}
+</div>
+<div class="card mb-3"><div class="card-body"><h6>Assigned Exams</h6><div class="table-responsive"><table class="table table-sm align-middle mb-0">
+<thead><tr><th>Id</th><th>Course</th><th>Name</th><th>Type</th><th>Max marks</th><th>Slot creation</th><th>Status</th><th></th></tr></thead>
+{% for e in exams %}<tr><td>{{ e.id }}</td><td>{{ e.course.code }}</td><td>{{ e.name }}</td><td>{{ e.exam_type }}</td><td>{{ e.max_marks|num }}</td><td>{{ window_state(e,'slot') }}</td><td>{{ badge(e.status) }}</td>
+<td><a class="btn btn-sm btn-success" href="{{ url_for('examiner.exam_detail', eid=e.id) }}">Slots</a></td></tr>
+{% else %}<tr><td colspan="8" class="text-muted">No examinations assigned yet.</td></tr>{% endfor %}</table></div></div></div>
+<div class="row g-3">
+<div class="col-lg-6"><div class="card h-100"><div class="card-body"><h6>Booked slots</h6><table class="table table-sm mb-0"><thead><tr><th>Slot</th><th>Exam</th><th>Date</th><th>Booked</th><th></th></tr></thead>
+{% for s in slots if s.status != 'Cancelled' %}<tr><td>#{{ s.id }}</td><td>{{ s.exam.name }}</td><td>{{ s.date|dt }} {{ s.time_range() }}</td><td>{{ s.active_bookings|length }}/{{ s.capacity }}</td>
+<td><a href="{{ url_for('examiner.slot_detail', sid=s.id) }}">Students</a></td></tr>{% else %}<tr><td colspan="5" class="text-muted">No slots yet.</td></tr>{% endfor %}</table></div></div></div>
+<div class="col-lg-6"><div class="card h-100"><div class="card-body"><h6>Pending evaluations</h6><table class="table table-sm mb-0"><thead><tr><th>Student</th><th>Exam</th><th>Slot date</th><th></th></tr></thead>
+{% for b in pending %}<tr><td>{{ b.student.full_name }}</td><td>{{ b.exam.name }}</td><td>{{ b.slot.date|dt }}</td><td><a class="btn btn-sm btn-success" href="{{ url_for('examiner.evaluate', bid=b.id) }}">+Rubrics</a></td></tr>
+{% else %}<tr><td colspan="4" class="text-muted">Nothing pending.</td></tr>{% endfor %}</table></div></div></div>
+</div>
+{% endblock %}

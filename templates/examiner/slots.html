@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% from "macros.html" import badge %}
+{% block title %}My Slots{% endblock %}
+{% block content %}
+<h4>My Slots</h4>
+<div class="card"><table class="table mb-0 align-middle"><thead><tr><th>Slot</th><th>Exam</th><th>Date</th><th>Time</th><th>Capacity</th><th>Booked</th><th>Status</th><th></th></tr></thead>
+{% for s in slots %}<tr><td>#{{ s.id }}</td><td>{{ s.exam.name }}</td><td>{{ s.date|dt }}</td><td>{{ s.time_range() }}</td><td>{{ s.capacity }}</td><td>{{ s.active_bookings|length }}</td><td>{{ badge(s.status) }}</td>
+<td><a class="btn btn-sm btn-outline-primary" href="{{ url_for('examiner.slot_detail', sid=s.id) }}">Open</a></td></tr>
+{% else %}<tr><td colspan="8" class="text-muted text-center">No slots yet. Create them from an assigned exam.</td></tr>{% endfor %}</table></div>
+{% endblock %}

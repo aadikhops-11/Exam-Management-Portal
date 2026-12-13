@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% from "macros.html" import csrf %}
+{% block title %}Rubrics{% endblock %}
+{% block content %}
+<a href="{{ url_for('admin.exam_detail', eid=exam.id) }}">&larr; {{ exam.name }}</a>
+<h4 class="mt-2">Rubrics - {{ exam.name }} <small class="text-muted fs-6">(max marks {{ exam.max_marks|num }})</small></h4>
+<div class="row g-3">
+ <div class="col-lg-7"><div class="card"><div class="table-responsive"><table class="table mb-0 align-middle">
+  <thead><tr><th>Id</th><th>Criterion</th><th>Max marks</th><th>Weightage %</th><th>Description</th><th></th></tr></thead>
+  {% for r in exam.rubrics %}<tr><td>{{ r.id }}</td><td>{{ r.criterion_name }}</td><td>{{ r.max_marks|num }}</td><td>{{ r.weightage|num }}</td><td class="small">{{ r.description }}</td>
+   <td class="text-nowrap"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.rubric_edit', eid=exam.id, rid=r.id) }}">Edit</a>
+   <form method="post" action="{{ url_for('admin.rubric_delete', eid=exam.id, rid=r.id) }}" class="d-inline" onsubmit="return confirm('Delete criterion?')">{{ csrf() }}<button class="btn btn-sm btn-outline-danger">Delete</button></form></td></tr>
+  {% else %}<tr><td colspan="6" class="text-muted text-center">No criteria yet.</td></tr>{% endfor %}
+  <tfoot><tr class="table-light"><th></th><th>Total</th><th>{{ exam.rubric_total|num }}</th><th>{{ exam.weightage_total|num }}</th><th colspan="2"></th></tr></tfoot>
+ </table></div></div>
+ {% if exam.rubrics and exam.weightage_total != 100 %}<div class="alert alert-warning mt-2 py-1 small">Weightages total {{ exam.weightage_total|num }}% (should be 100%). Final score = weighted average of (awarded/max) scaled to {{ exam.max_marks|num }}.</div>{% endif %}</div>
+ <div class="col-lg-5"><div class="card"><div class="card-body">
+  <h6>{{ 'Edit' if edit else 'Add' }} criterion</h6>
+  <form method="post">{{ csrf() }}
+   <div class="mb-2"><label class="form-label">Criterion name</label><input name="criterion_name" class="form-control" required value="{{ request.form.get('criterion_name', edit.criterion_name if edit else '') }}"></div>
+   <div class="row g-2 mb-2"><div class="col"><label class="form-label">Max marks</label><input type="number" min="0.5" step="0.5" name="max_marks" class="form-control" required value="{{ request.form.get('max_marks', edit.max_marks if edit else '') }}"></div>
+   <div class="col"><label class="form-label">Weightage (%)</label><input type="number" min="0" max="100" step="0.5" name="weightage" class="form-control" required value="{{ request.form.get('weightage', edit.weightage if edit else '') }}"></div></div>
+   <div class="mb-2"><label class="form-label">Description</label><textarea name="description" rows="2" class="form-control">{{ request.form.get('description', edit.description if edit else '') }}</textarea></div>
+   <button class="btn btn-primary">{{ 'Update' if edit else 'Add' }}</button>
+   {% if edit %}<a class="btn btn-secondary" href="{{ url_for('admin.rubrics', eid=exam.id) }}">Cancel</a>{% endif %}
+  </form></div></div></div>
+</div>
+{% endblock %}

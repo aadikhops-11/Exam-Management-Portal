@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% from "macros.html" import badge, csrf %}
+{% block title %}Examiners{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3"><h4>Examiners</h4><a class="btn btn-success" href="{{ url_for('admin.examiner_new') }}">+ Add Examiner</a></div>
+<form class="row g-2 mb-3" method="get"><div class="col-md-4"><input class="form-control" name="q" value="{{ q }}" placeholder="Search by name / email / ID / department"></div>
+ <div class="col-md-2"><select name="status" class="form-select"><option value="">All</option>{% for s in statuses %}<option {{ 'selected' if status==s }}>{{ s }}</option>{% endfor %}</select></div><div class="col"><button class="btn btn-outline-primary">Search</button></div></form>
+<div class="card"><div class="table-responsive"><table class="table table-hover mb-0 align-middle">
+<thead><tr><th>Id</th><th>Name</th><th>Contact details</th><th>Department</th><th>Status</th><th>Action</th></tr></thead>
+{% for u in examiners %}{% set p = u.examiner_profile %}<tr><td>{{ p.id }}</td><td>{{ u.full_name }}</td><td class="small">{{ u.email }}<br>{{ u.phone or '' }}</td><td>{{ u.department }}</td><td>{{ badge(p.status) }}</td>
+<td class="text-nowrap"><a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin.examiner_detail', xid=p.id) }}">View</a>
+<form method="post" action="{{ url_for('admin.examiner_action', xid=p.id) }}" class="d-inline">{{ csrf() }}
+ {% if p.status == 'Pending' %}<button name="action" value="approve" class="btn btn-sm btn-success">Approve</button>
+ {% elif p.status == 'Approved' %}<button name="action" value="deactivate" class="btn btn-sm btn-outline-danger" onclick="return confirm('Deactivate this examiner?')">Deactivate</button>
+ {% else %}<button name="action" value="reactivate" class="btn btn-sm btn-outline-success">Reactivate</button>{% endif %}</form></td></tr>
+{% else %}<tr><td colspan="6" class="text-muted text-center">No examiners found.</td></tr>{% endfor %}
+</table></div></div>
+{% endblock %}

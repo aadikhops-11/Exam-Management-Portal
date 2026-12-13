@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% from "macros.html" import csrf, badge %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+<div class="card" style="max-width:640px"><div class="card-body">
+  <h4>Edit profile {{ badge(current_user.examiner_profile.status) if current_user.is_examiner else '' }}</h4>
+  <p class="text-muted">Role: {{ current_user.role|capitalize }} &middot; {{ current_user.email }}
+     {% if current_user.is_examiner %}&middot; Examiner ID: {{ current_user.examiner_profile.id }}{% elif current_user.is_student %}&middot; Student ID: {{ current_user.id }}{% endif %}</p>
+  <form method="post">{{ csrf() }}
+    <div class="row g-3">
+      <div class="col-md-6"><label class="form-label">Full name</label><input name="full_name" class="form-control" required value="{{ current_user.full_name }}"></div>
+      <div class="col-md-6"><label class="form-label">Phone</label><input name="phone" class="form-control" pattern="[0-9+\-\s]{7,15}" value="{{ current_user.phone or '' }}"></div>
+      <div class="col-md-6"><label class="form-label">Department</label><input name="department" class="form-control" required value="{{ current_user.department or '' }}"></div>
+      {% if current_user.is_examiner %}<div class="col-md-6"><label class="form-label">Designation</label><input name="designation" class="form-control" value="{{ current_user.examiner_profile.designation or '' }}"></div>{% endif %}
+      <div class="col-md-6"><label class="form-label">Current password <span class="text-muted">(only to change)</span></label><input type="password" name="current_password" class="form-control"></div>
+      <div class="col-md-6"><label class="form-label">New password</label><input type="password" name="new_password" minlength="6" class="form-control"></div>
+    </div>
+    <button class="btn btn-primary mt-3">Update</button>
+  </form>
+</div></div>
+{% endblock %}

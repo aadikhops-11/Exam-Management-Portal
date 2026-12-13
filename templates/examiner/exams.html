@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% from "macros.html" import badge, window_state %}
+{% block title %}Assigned Exams{% endblock %}
+{% block content %}
+<h4>Assigned Examinations</h4>
+<div class="card"><table class="table mb-0 align-middle"><thead><tr><th>Id</th><th>Course</th><th>Name</th><th>Type</th><th>Duration</th><th>Max marks</th><th>Slot creation period</th><th>Window</th><th>Status</th><th></th></tr></thead>
+{% for e in exams %}<tr><td>{{ e.id }}</td><td>{{ e.course.code }}</td><td>{{ e.name }}</td><td>{{ e.exam_type }}</td><td>{{ e.duration_minutes }} min</td><td>{{ e.max_marks|num }}</td><td class="small">{{ e.slot_creation_start|dt }} - {{ e.slot_creation_end|dt }}</td><td>{{ window_state(e,'slot') }}</td><td>{{ badge(e.status) }}</td>
+<td><a class="btn btn-sm btn-success" href="{{ url_for('examiner.exam_detail', eid=e.id) }}">Open</a></td></tr>
+{% else %}<tr><td colspan="10" class="text-muted text-center">No examinations assigned.</td></tr>{% endfor %}</table></div>
+{% endblock %}

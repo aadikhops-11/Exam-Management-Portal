@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% from "macros.html" import csrf %}
+{% block title %}Examination{% endblock %}
+{% block content %}
+{% macro v(name, default='') %}{{ form.get(name, (exam[name] if exam else default)) or '' }}{% endmacro %}
+<div class="card" style="max-width:860px"><div class="card-body">
+<h4>{{ 'Edit' if exam else 'Create' }} Examination</h4>
+<form method="post">{{ csrf() }}<div class="row g-3">
+ <div class="col-md-6"><label class="form-label">Course</label><select name="course_id" class="form-select" required><option value="">Select course</option>
+   {% for c in courses %}<option value="{{ c.id }}" {{ 'selected' if (form.get('course_id', exam.course_id if exam else '')|string)==c.id|string }}>{{ c.code }} - {{ c.name }}{{ ' (inactive)' if c.status!='Active' }}</option>{% endfor %}</select></div>
+ <div class="col-md-6"><label class="form-label">Examination name</label><input name="name" class="form-control" required value="{{ v('name') }}"></div>
+ <div class="col-md-4"><label class="form-label">Type</label>{% set t = form.get('exam_type', exam.exam_type if exam else '') %}<select name="exam_type" class="form-select" required>{% for x in types %}<option {{ 'selected' if t==x }}>{{ x }}</option>{% endfor %}</select></div>
+ <div class="col-md-4"><label class="form-label">Duration (minutes)</label><input type="number" min="1" name="duration_minutes" class="form-control" required value="{{ v('duration_minutes') }}"></div>
+ <div class="col-md-4"><label class="form-label">Maximum marks</label><input type="number" min="1" step="0.5" name="max_marks" class="form-control" required value="{{ v('max_marks') }}"></div>
+ <div class="col-md-6"><label class="form-label">Venue / mode</label><input name="venue" class="form-control" value="{{ v('venue') }}" placeholder="e.g. Lab 3 / Online"></div>
+ <div class="col-md-6"><label class="form-label">Instructions</label><input name="instructions" class="form-control" value="{{ v('instructions') }}"></div>
+ <div class="col-12"><h6 class="mt-2 mb-0">Examination timelines</h6></div>
+ <div class="col-md-3"><label class="form-label">Slot creation start</label><input type="date" name="slot_creation_start" class="form-control" value="{{ v('slot_creation_start') }}"></div>
+ <div class="col-md-3"><label class="form-label">Slot creation end</label><input type="date" name="slot_creation_end" class="form-control" value="{{ v('slot_creation_end') }}"></div>
+ <div class="col-md-3"><label class="form-label">Slot booking start</label><input type="date" name="booking_start" class="form-control" value="{{ v('booking_start') }}"></div>
+ <div class="col-md-3"><label class="form-label">Slot booking end (cancellation deadline)</label><input type="date" name="booking_end" class="form-control" value="{{ v('booking_end') }}"></div>
+</div>
+<button class="btn btn-primary mt-3">{{ 'Update' if exam else 'Create' }}</button>
+<a class="btn btn-secondary mt-3" href="{{ url_for('admin.exams') }}">Cancel</a>
+</form></div></div>
+{% endblock %}

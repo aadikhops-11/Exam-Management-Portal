@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% from "macros.html" import csrf %}
+{% block title %}Course{% endblock %}
+{% block content %}
+<div class="card" style="max-width:680px"><div class="card-body">
+<h4>{{ 'Edit' if course else 'Add' }} Course</h4>
+<form method="post">{{ csrf() }}<div class="row g-3">
+ <div class="col-md-4"><label class="form-label">Course code</label><input name="code" class="form-control" required maxlength="20" value="{{ form.get('code', course.code if course else '') }}"></div>
+ <div class="col-md-8"><label class="form-label">Name</label><input name="name" class="form-control" required value="{{ form.get('name', course.name if course else '') }}"></div>
+ <div class="col-12"><label class="form-label">Description</label><textarea name="description" rows="3" class="form-control">{{ form.get('description', course.description if course else '') }}</textarea></div>
+ <div class="col-md-4"><label class="form-label">Credits</label><input type="number" min="0" name="credits" class="form-control" value="{{ form.get('credits', course.credits if course else 4) }}"></div>
+ <div class="col-md-4"><label class="form-label">Status</label>{% set st = form.get('status', course.status if course else 'Active') %}
+  <select name="status" class="form-select"><option {{ 'selected' if st=='Active' }}>Active</option><option {{ 'selected' if st=='Inactive' }}>Inactive</option></select></div>
+</div>
+<button class="btn btn-primary mt-3">{{ 'Update' if course else 'Create' }}</button> <a class="btn btn-secondary mt-3" href="{{ url_for('admin.courses') }}">Cancel</a>
+</form></div></div>
+{% endblock %}

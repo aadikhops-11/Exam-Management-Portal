@@ -1,0 +1,63 @@
+openapi: 3.0.3
+info:
+  title: Examination Management Portal API
+  version: "1.0"
+  description: >
+    JSON resources of the EMP. Session-cookie authentication (call /api/login first).
+    Role based access control: admin / examiner / student.
+servers:
+  - url: http://127.0.0.1:5000/api
+paths:
+  /login:
+    post:
+      summary: Authenticate and start a session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [email, password], properties: {email: {type: string}, password: {type: string}}}
+      responses: {"200": {description: Logged in}, "401": {description: Invalid credentials}}
+  /logout:
+    post: {summary: End the session, responses: {"200": {description: Logged out}}}
+  /exams:
+    get:
+      summary: List examinations (students: non-draft; examiners: assigned only)
+      parameters:
+        - {name: status, in: query, schema: {type: string}}
+        - {name: type, in: query, schema: {type: string}}
+        - {name: q, in: query, schema: {type: string}}
+      responses: {"200": {description: Array of examinations}, "401": {description: Not authenticated}}
+  /exams/{id}:
+    get:
+      summary: One examination with rubric criteria
+      parameters: [{name: id, in: path, required: true, schema: {type: integer}}]
+      responses: {"200": {description: Examination}, "403": {description: Forbidden}, "404": {description: Not found}}
+  /exams/{id}/slots:
+    get:
+      summary: Slots of an examination
+      parameters: [{name: id, in: path, required: true, schema: {type: integer}}]
+      responses: {"200": {description: Array of slots}}
+  /examiners:
+    get: {summary: List examiners (admin), parameters: [{name: status, in: query, schema: {type: string}}], responses: {"200": {description: OK}, "403": {description: Forbidden}}}
+  /examiners/{id}:
+    get: {summary: One examiner (admin), parameters: [{name: id, in: path, required: true, schema: {type: integer}}], responses: {"200": {description: OK}, "404": {description: Not found}}}
+  /students:
+    get: {summary: List students (admin), parameters: [{name: q, in: query, schema: {type: string}}], responses: {"200": {description: OK}}}
+  /students/{id}:
+    get: {summary: One student (admin), parameters: [{name: id, in: path, required: true, schema: {type: integer}}], responses: {"200": {description: OK}, "404": {description: Not found}}}
+  /bookings:
+    get:
+      summary: List bookings (admin all, examiner own slots, student own)
+      parameters: [{name: status, in: query, schema: {type: string, enum: [Booked, Cancelled, Completed]}}]
+      responses: {"200": {description: Array of bookings}}
+    post:
+      summary: Book a slot (student) - enforces window, capacity, duplicate and clash rules
+      requestBody:
+        required: true
+        content: {application/json: {schema: {type: object, required: [slot_id], properties: {slot_id: {type: integer}}}}}
+      responses: {"201": {description: Booked}, "409": {description: Rule violation (full / closed / duplicate)}}
+  /bookings/{id}:
+    get: {summary: One booking, parameters: [{name: id, in: path, required: true, schema: {type: integer}}], responses: {"200": {description: OK}, "403": {description: Forbidden}}}
+    delete: {summary: Cancel a booking (student before deadline / admin), parameters: [{name: id, in: path, required: true, schema: {type: integer}}], responses: {"200": {description: Cancelled}, "409": {description: Deadline passed}}}
+  /stats:
+    get: {summary: Counts for the admin dashboard, responses: {"200": {description: Totals}}}

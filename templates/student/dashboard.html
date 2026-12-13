@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% from "macros.html" import badge, csrf, window_state %}
+{% block title %}Student Dashboard{% endblock %}
+{% block content %}
+<h4 class="mb-3">Student Dashboard</h4>
+<div class="row g-3">
+<div class="col-lg-6"><div class="card h-100"><div class="card-body"><h6>Available examinations (booking open)</h6>
+<table class="table table-sm align-middle mb-0"><thead><tr><th>Exam</th><th>Type</th><th>Booking till</th><th></th></tr></thead>
+{% for e in open_exams %}<tr><td>{{ e.name }}<div class="small text-muted">{{ e.course.code }}</div></td><td>{{ e.exam_type }}</td><td>{{ e.booking_end|dt }}</td>
+<td><a class="btn btn-sm btn-success" href="{{ url_for('student.exam_detail', eid=e.id) }}">{{ 'View' if e.id in booked_exam_ids else 'Book' }}</a></td></tr>
+{% else %}<tr><td colspan="4" class="text-muted">No examinations open for booking right now. <a href="{{ url_for('student.exams') }}">Browse all</a></td></tr>{% endfor %}</table></div></div></div>
+<div class="col-lg-6"><div class="card h-100"><div class="card-body"><h6>Available examination slots</h6>
+<table class="table table-sm align-middle mb-0"><thead><tr><th>Exam</th><th>Date</th><th>Time</th><th>Seats</th><th></th></tr></thead>
+{% for s in avail_slots[:8] %}<tr><td>{{ s.exam.name }}</td><td>{{ s.date|dt }}</td><td>{{ s.time_range() }}</td><td>{{ s.available_seats }}</td>
+<td><form method="post" action="{{ url_for('student.book', sid=s.id) }}">{{ csrf() }}<button class="btn btn-sm btn-primary">Book</button></form></td></tr>
+{% else %}<tr><td colspan="5" class="text-muted">No open slots.</td></tr>{% endfor %}</table>{% if avail_slots|length > 8 %}<small class="text-muted">Showing 8 of {{ avail_slots|length }} - see Exams for more.</small>{% endif %}</div></div></div>
+<div class="col-lg-6"><div class="card h-100"><div class="card-body"><h6>Upcoming examinations</h6>
+<table class="table table-sm mb-0"><thead><tr><th>Exam</th><th>Date</th><th>Time</th><th>Examiner</th></tr></thead>
+{% for b in upcoming %}<tr><td>{{ b.exam.name }}</td><td>{{ b.slot.date|dt }}</td><td>{{ b.slot.time_range() }}</td><td>{{ b.slot.examiner.full_name }}</td></tr>
+{% else %}<tr><td colspan="4" class="text-muted">Nothing upcoming.</td></tr>{% endfor %}</table></div></div></div>
+<div class="col-lg-6"><div class="card h-100"><div class="card-body"><h6>My booked slots</h6>
+<table class="table table-sm mb-0"><thead><tr><th>Booking</th><th>Exam</th><th>Slot</th><th>Status</th></tr></thead>
+{% for b in booked %}<tr><td>#{{ b.id }}</td><td>{{ b.exam.name }}</td><td>{{ b.slot.date|dt }} {{ b.slot.time_range() }}</td><td>{{ badge(b.status) }}</td></tr>
+{% else %}<tr><td colspan="4" class="text-muted">No bookings yet.</td></tr>{% endfor %}</table></div></div></div>
+<div class="col-12"><div class="card"><div class="card-body"><h6>Published results</h6>
+<table class="table table-sm mb-0"><thead><tr><th>Exam</th><th>Score</th><th>Remarks</th><th></th></tr></thead>
+{% for b in results %}<tr><td>{{ b.exam.name }}</td><td><strong>{{ b.evaluation.total_score|num }}</strong> / {{ b.exam.max_marks|num }}</td><td class="small">{{ (b.evaluation.remarks or '')[:90] }}</td>
+<td><a class="btn btn-sm btn-outline-primary" href="{{ url_for('student.result_detail', bid=b.id) }}">View</a></td></tr>
+{% else %}<tr><td colspan="4" class="text-muted">No published results yet.</td></tr>{% endfor %}</table></div></div></div>
+</div>
+{% endblock %}

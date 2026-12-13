@@ -1,0 +1,50 @@
+{% extends "base.html" %}{% from "macros.html" import badge, bar, csrf %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<h4 class="mb-3">Admin Dashboard</h4>
+<div class="row g-3 mb-3">
+  {% for label, val, link in [('Courses', stats.courses, url_for('admin.courses')), ('Examinations', stats.exams, url_for('admin.exams')),
+     ('Examiners', stats.examiners, url_for('admin.examiners')), ('Students', stats.students, url_for('admin.students')),
+     ('Examination slots', stats.slots, url_for('admin.slots')), ('Bookings', stats.bookings, url_for('admin.bookings'))] %}
+  <div class="col-6 col-md-4 col-xl-2"><a href="{{ link }}" class="text-decoration-none">
+    <div class="card card-stat text-center"><div class="card-body"><div class="display-6 text-primary">{{ val }}</div><div class="text-muted">{{ label }}</div></div></div></a></div>
+  {% endfor %}
+</div>
+<p class="text-muted small">Approved examiners: {{ stats.approved_examiners }} &middot; Active (non-cancelled) bookings: {{ stats.active_bookings }}</p>
+
+{% if pending %}
+<div class="card mb-3 border-warning"><div class="card-body">
+  <h6>Examiner registration requests awaiting approval ({{ pending|length }})</h6>
+  {% for p in pending %}
+  <form method="post" action="{{ url_for('admin.examiner_action', xid=p.id) }}" class="d-flex align-items-center gap-2 mb-1">{{ csrf() }}
+    <input type="hidden" name="action" value="approve"><input type="hidden" name="next" value="{{ url_for('admin.dashboard') }}">
+    <span>{{ p.user.full_name }} ({{ p.user.email }}) - {{ p.user.department }}</span>
+    <button class="btn btn-sm btn-success">Approve</button>
+    <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin.examiner_detail', xid=p.id) }}">View</a>
+  </form>{% endfor %}
+</div></div>{% endif %}
+
+<div class="row g-3">
+  <div class="col-lg-6"><div class="card h-100"><div class="card-body">
+    <h6>Booking trend (last 7 days)</h6>
+    {% for d, n in trend %}<div class="d-flex align-items-center mb-1"><div style="width:80px" class="small">{{ d|dt('%d %b') }}</div>
+      <div class="flex-grow-1">{{ bar((n / tmx * 100)|round|int) }}</div><div style="width:30px" class="text-end small">{{ n }}</div></div>{% endfor %}
+  </div></div></div>
+  <div class="col-lg-6"><div class="card h-100"><div class="card-body">
+    <h6>Examiner workload (students booked)</h6>
+    {% for w in workload %}<div class="d-flex align-items-center mb-1"><div style="width:150px" class="small text-truncate">{{ w.name }}</div>
+      <div class="flex-grow-1">{{ bar(w.pct, 'amber') }}</div><div style="width:90px" class="text-end small">{{ w.students }} stu / {{ w.slots }} slots</div></div>
+    {% else %}<p class="text-muted small">No approved examiners yet.</p>{% endfor %}
+  </div></div></div>
+  <div class="col-12"><div class="card"><div class="card-body">
+    <h6>Examination overview - slot fill rate &amp; evaluation completion</h6>
+    <div class="table-responsive"><table class="table table-sm align-middle">
+      <thead><tr><th>Exam</th><th>Status</th><th style="width:25%">Seats filled</th><th style="width:25%">Evaluation completion</th></tr></thead>
+      {% for r in exam_rows %}<tr><td><a href="{{ url_for('admin.exam_detail', eid=r.exam.id) }}">{{ r.exam.name }}</a></td><td>{{ badge(r.exam.status) }}</td>
+        <td>{{ bar(r.fill) }}<span class="small text-muted">{{ r.booked }}/{{ r.capacity }} seats ({{ r.fill }}%)</span></td>
+        <td>{{ bar(r.completion, 'green') }}<span class="small text-muted">{{ r.done }}/{{ r.booked }} evaluated ({{ r.completion }}%)</span></td></tr>
+      {% else %}<tr><td colspan="4" class="text-muted">No examinations yet.</td></tr>{% endfor %}
+    </table></div>
+  </div></div></div>
+</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% from "macros.html" import csrf %}
+{% block title %}Reschedule{% endblock %}
+{% block content %}
+<a href="{{ url_for('admin.booking_detail', bid=b.id) }}">&larr; Booking #{{ b.id }}</a>
+<div class="card mt-2" style="max-width:720px"><div class="card-body"><h5>Reschedule booking #{{ b.id }}</h5>
+<p>{{ b.student.full_name }} &middot; {{ b.exam.name }} &middot; current slot #{{ b.slot_id }} ({{ b.slot.date|dt }} {{ b.slot.time_range() }})</p>
+<form method="post">{{ csrf() }}
+{% for s in cands %}<div class="form-check mb-1"><input class="form-check-input" type="radio" name="slot_id" id="s{{ s.id }}" value="{{ s.id }}" required>
+ <label class="form-check-label" for="s{{ s.id }}">Slot #{{ s.id }} - {{ s.date|dt }} {{ s.time_range() }} - {{ s.examiner.full_name }} ({{ s.available_seats }} seat(s) left)</label></div>
+{% else %}<p class="text-muted">No other open slots with free seats exist for this examination.</p>{% endfor %}
+{% if cands %}<button class="btn btn-warning mt-2">Reschedule</button>{% endif %} <a class="btn btn-secondary mt-2" href="{{ url_for('admin.booking_detail', bid=b.id) }}">Cancel</a>
+</form></div></div>
+{% endblock %}
